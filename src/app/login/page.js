@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import Left from "@/components/login/Left";
-
+import { useRouter } from "next/navigation";
+import { createClient } from "@/utils/supabase/client";
 
 const demoAccounts = [
     ["admin@simmas.sch.id", "Admin", "password123"],
@@ -30,6 +31,19 @@ function Logo({ dark = false }) {
 }
 
 export default function LoginPage() {
+    // inside LoginPage():
+const router = useRouter();
+const [error, setError] = useState("");
+
+async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return setError(error.message);
+    router.push("/dashboard"); // or wherever you route by role
+    router.refresh();
+}
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
@@ -42,7 +56,7 @@ export default function LoginPage() {
 
     return (
         <div className="grid min-h-screen bg-slate-50 lg:grid-cols-[46fr_54fr]">
-            <Left/>
+            <Left />
             <main className="flex items-center px-6 py-12 sm:px-10">
                 <div className="mx-auto w-full max-w-[28rem]">
                     <div className="mb-10 lg:hidden"><Logo dark /></div>
@@ -91,7 +105,7 @@ export default function LoginPage() {
                                 </button>
                             </div>
                         </div>
-
+                        {error && <p className="text-sm text-red-600">{error}</p>}
                         <button
                             type="submit"
                             className="flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-blue-600 font-bold text-white shadow-lg shadow-blue-600/30 transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
