@@ -23,8 +23,20 @@ export async function updateSession(request) {
     }
   );
 
-  // This call is what actually refreshes the session. Don't remove it.
-  await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+  const { pathname } = request.nextUrl;
+
+  const redirectTo = (path) => {
+    const url = request.nextUrl.clone();
+    url.pathname = path;
+    const redirect = NextResponse.redirect(url);
+    // keep refreshed session cookies on the redirect response
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  };
+
+  if (!user && pathname.startsWith("/dashboard")) return redirectTo("/login");
+  if (user && pathname === "/login") return redirectTo("/dashboard");
 
   return response;
 }

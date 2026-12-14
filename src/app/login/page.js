@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Left from "@/components/login/Left";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/utils/supabase/client";
+import { createClient } from "@/utils/supabase/client";;
 
 const demoAccounts = [
     ["admin@simmas.sch.id", "Admin", "password123"],
@@ -31,27 +31,29 @@ function Logo({ dark = false }) {
 }
 
 export default function LoginPage() {
-    // inside LoginPage():
-const router = useRouter();
-const [error, setError] = useState("");
-
-async function handleSubmit(e) {
-    e.preventDefault();
-    setError("");
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return setError(error.message);
-    router.push("/dashboard"); // or wherever you route by role
-    router.refresh();
-}
+    const router = useRouter();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
-    function handleSubmit(e) {
+    async function handleSubmit(e) {
         e.preventDefault();
-        // TODO: call your auth API here (e.g. fetch("/api/login", { method: "POST", body: ... }))
-        console.log({ email, password });
+        setError("");
+        setLoading(true);
+
+        const supabase = createClient();
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+        if (error) {
+            setError("Email atau password salah.");
+            setLoading(false);
+            return;
+        }
+
+        router.replace("/dashboard");
+        router.refresh();
     }
 
     return (
@@ -105,14 +107,16 @@ async function handleSubmit(e) {
                                 </button>
                             </div>
                         </div>
-                        {error && <p className="text-sm text-red-600">{error}</p>}
-                        <button
-                            type="submit"
-                            className="flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-blue-600 font-bold text-white shadow-lg shadow-blue-600/30 transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                        >
-                            Masuk Dashboard
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                        </button>
+                        {error && (
+                            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                                {error}
+                            </p>
+                        )}
+                            <button type="submit" disabled={loading} className="flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-blue-600 font-bold text-white shadow-lg shadow-blue-600/30 transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ... disabled:opacity-60">
+    {loading ? "Memproses..." : "Masuk Dashboard"}
+    ...
+</button>
+                           
                     </form>
 
                     <div className="mt-10 border-t border-slate-200 pt-8">
@@ -120,7 +124,7 @@ async function handleSubmit(e) {
                         <div className="mt-4 space-y-3">
                             {demoAccounts.map(([mail, role, password]) => (
                                 <button
-                                    key={mail} type="button" onClick={() => {setEmail(mail); setPassword(password);}}
+                                    key={mail} type="button" onClick={() => { setEmail(mail); setPassword(password); }}
                                     className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-[15px] transition hover:border-blue-600/40 hover:bg-blue-100/30"
                                 >
                                     <span>{mail}</span>
