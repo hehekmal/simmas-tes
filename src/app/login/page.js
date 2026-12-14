@@ -120,7 +120,7 @@ async function handleSubmit(e) {
                         <div className="mt-4 space-y-3">
                             {demoAccounts.map(([mail, role, password]) => (
                                 <button
-                                    key={mail} type="button" onClick={() => setEmail(mail) & setPassword(password)}
+                                    key={mail} type="button" onClick={() => {setEmail(mail); setPassword(password);}}
                                     className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-[15px] transition hover:border-blue-600/40 hover:bg-blue-100/30"
                                 >
                                     <span>{mail}</span>
