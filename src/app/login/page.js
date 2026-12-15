@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import Left from "@/components/login/Left";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/utils/supabase/client";;
+import { useActionState, useState } from "react";
+import { login } from "./action";
 
 const demoAccounts = [
     ["admin@simmas.sch.id", "Admin", "password123"],
@@ -31,30 +30,11 @@ function Logo({ dark = false }) {
 }
 
 export default function LoginPage() {
-    const router = useRouter();
+
+    const [state, formAction, pending] = useActionState(login, null);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
-
-    async function handleSubmit(e) {
-        e.preventDefault();
-        setError("");
-        setLoading(true);
-
-        const supabase = createClient();
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-
-        if (error) {
-            setError("Email atau password salah.");
-            setLoading(false);
-            return;
-        }
-
-        router.replace("/dashboard");
-        router.refresh();
-    }
 
     return (
         <div className="grid min-h-screen bg-slate-50 lg:grid-cols-[46fr_54fr]">
@@ -71,11 +51,11 @@ export default function LoginPage() {
                         Gunakan email sekolah dan password yang diberikan oleh admin sekolah Anda.
                     </p>
 
-                    <form onSubmit={handleSubmit} className="mt-10 space-y-6">
+                    <form id="formLogin" action={formAction} className="mt-10 space-y-6">
                         <div className="space-y-2.5">
                             <label htmlFor="email" className={labelClass}>Email Sekolah</label>
                             <input
-                                id="email" type="email" required autoComplete="username"
+                                id="email" name="email" type="email" required
                                 value={email} onChange={(e) => setEmail(e.target.value)}
                                 placeholder="nama@sekolah.sch.id" className={inputClass}
                             />
@@ -88,7 +68,7 @@ export default function LoginPage() {
                             </div>
                             <div className="relative">
                                 <input
-                                    id="password" type={showPassword ? "text" : "password"} required autoComplete="current-password"
+                                    id="password"  name="password" type={showPassword ? "text" : "password"} required
                                     value={password} onChange={(e) => setPassword(e.target.value)}
                                     placeholder="Masukkan password" className={`${inputClass} pr-12`}
                                 />
@@ -107,16 +87,16 @@ export default function LoginPage() {
                                 </button>
                             </div>
                         </div>
-                        {error && (
+                        {state?.error && (
                             <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                                {error}
+                                {state.error}
                             </p>
                         )}
-                            <button type="submit" disabled={loading} className="flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-blue-600 font-bold text-white shadow-lg shadow-blue-600/30 transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ... disabled:opacity-60">
-    {loading ? "Memproses..." : "Masuk Dashboard"}
-    ...
-</button>
-                           
+                        <button type="submit" disabled={pending} className="flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-blue-600 font-bold text-white shadow-lg shadow-blue-600/30 transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ... disabled:opacity-60">
+                            {pending ? "Memproses..." : "Masuk Dashboard"}
+                            ...
+                        </button>
+
                     </form>
 
                     <div className="mt-10 border-t border-slate-200 pt-8">

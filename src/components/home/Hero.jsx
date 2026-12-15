@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Hero() {
     return (
         <main className="p-5 relative z-1 flex">
@@ -11,7 +13,7 @@ export default function Hero() {
                     <li className="flex pb-2 "><img src="icon/blue-check-rounded.png" className="h-3 w-3 mt-auto mr-2 mb-auto" alt="blue check" />Koordinasi sekolah, guru, dan industri</li>
                 </div>
                 <div className="flex-row mt-10 mb-10">
-                    <a href="" className="font-semibold rounded-[10px] pt-3 pb-3 pl-7 pr-7 mr-10 bg-[#235fe0] text-white">Mulai Sekarang<span className="pl-5">→</span></a>
+                    <Link href="/login" className="font-semibold rounded-[10px] pt-3 pb-3 pl-7 pr-7 mr-10 bg-[#235fe0] text-white">Mulai Sekarang<span className="pl-5">→</span></Link>
                     <a href="" className="font-semibold rounded-[10px] border shadow-sm shadow-gray-300 border-gray-300 pt-3 pb-3 pl-7 pr-7 bg-white">Lihat Fitur</a>
                 </div>
             </div>
